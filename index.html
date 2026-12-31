@@ -68,6 +68,19 @@
 </div>
 
 <script type="module">
+
+async function prepareModel(url) {
+  const THREE = await import("https://esm.sh/three@0.160.0");
+  const { GLTFLoader } = await import("https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");
+  const { GLTFExporter } = await import("https://esm.sh/three@0.160.0/examples/jsm/exporters/GLTFExporter.js");
+  const buf = await (await fetch(url)).arrayBuffer();
+  const gltf = await new GLTFLoader().parseAsync(buf, "");
+  const mat = new THREE.MeshStandardMaterial({ color: 0xb5805a, roughness: 0.65, metalness: 0.0 });
+  gltf.scene.traverse(o => { if (o.isMesh) { o.geometry.computeVertexNormals(); o.material = mat; } });
+  const out = await new Promise((res, rej) => new GLTFExporter().parse(gltf.scene, res, rej, { binary: true }));
+  return URL.createObjectURL(new Blob([out], { type: "model/gltf-binary" }));
+}
+
 let _mod = null;
 async function getClient() {
   if (!_mod) _mod = await import("https://esm.sh/@gradio/client@2.9.0");
@@ -150,7 +163,9 @@ go.addEventListener('click', async () => {
     const url = file && (file.url || (file.value && file.value.url));
     if (!url) throw new Error('مفيش ملف رجع من السيرفر');
 
-    mv.src = url;
+    let preview = url;
+    try { preview = await prepareModel(url); } catch (e) { console.error("preview prep failed", e); }
+    mv.src = preview;
     dl.href = url;
     out.style.display = 'block';
     setStatus('خلص. الموديل تحت، تقدر تلفّه بالماوس.');
