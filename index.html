@@ -4,83 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>موديل 3D من صورة</title>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <style>
   :root{--bg:#f5f3ee;--ink:#2a2622;--muted:#6f665c;--card:#fff;--accent:#b4571f;--line:#e3ddd3}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
-  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
-  h1{font-size:26px;margin:0 0 6px}
-  p.sub{margin:0 0 22px;color:var(--muted);font-size:15px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-  .drop{border:2px dashed #cfc6b8;border-radius:14px;padding:34px 18px;text-align:center;cursor:pointer;transition:.15s;background:#fbfaf7}
-  .drop:hover,.drop.over{border-color:var(--accent);background:#fdf7f2}
-  .drop strong{display:block;font-size:17px;margin-bottom:6px}
-  .drop span{color:var(--muted);font-size:14px}
-  input[type=file]{display:none}
-  .preview{display:none;margin-top:16px;text-align:center}
-  .preview img{max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--line)}
-  button{font:inherit;border:0;border-radius:12px;padding:13px 22px;cursor:pointer}
-  .go{background:var(--accent);color:#fff;font-size:17px;font-weight:600;width:100%;margin-top:16px}
-  .go:disabled{background:#c9beb2;cursor:not-allowed}
-  .status{margin-top:14px;font-size:15px;color:var(--muted);min-height:24px}
-  .bar{height:6px;background:#eee8de;border-radius:99px;overflow:hidden;margin-top:10px;display:none}
-  .bar i{display:block;height:100%;width:30%;background:var(--accent);animation:slide 1.1s infinite ease-in-out}
-  @keyframes slide{0%{margin-right:-30%}100%{margin-right:100%}}
-  .out{display:none;margin-top:26px}
-  model-viewer{width:100%;height:420px;background:#f2efe9;border-radius:14px;border:1px solid var(--line);--poster-color:transparent}
-  .dl{display:inline-block;margin-top:14px;background:#2a2622;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px}
-  .note{margin-top:20px;font-size:13px;color:var(--muted)}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:23px;margin:0 0 4px;line-height:1.3}
+  p.sub{margin:0 0 18px;color:var(--muted);font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .drop{border:2px dashed #cfc6b8;border-radius:14px;padding:28px 14px;text-align:center;cursor:pointer;background:#fbfaf7;display:block}
+  .drop.over{border-color:var(--accent);background:#fdf7f2}
+  .drop b{display:block;font-size:17px;margin-bottom:4px}
+  .drop small{display:block;color:var(--muted);font-size:14px}
+  #file{display:none}
+  .preview{display:none;margin-top:14px;text-align:center}
+  .preview img{max-width:100%;max-height:220px;border-radius:12px;border:1px solid var(--line)}
+  button{font:inherit;border:0;border-radius:12px;cursor:pointer}
+  .go{background:var(--accent);color:#fff;font-size:17px;font-weight:600;width:100%;margin-top:14px;padding:14px 20px}
+  .go:disabled{background:#c9beb2}
+  .status{margin-top:12px;font-size:15px;color:var(--muted);min-height:22px}
   .err{color:#a02a1a}
+  .ready{display:none;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+  .ready h2{margin:0 0 6px;font-size:19px}
+  .ready .meta{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .dl{display:block;background:#2a2622;color:#fff;text-decoration:none;padding:15px 20px;border-radius:12px;font-size:17px;font-weight:600}
+  .note{margin-top:18px;font-size:13px;color:var(--muted);text-align:center}
+  #tokbox{display:none;margin-top:16px}
+  #tokbox input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>موديل 3D من صورة</h1>
-  <p class="sub">ارفع صورة كاركتر، وهيطلع لك موديل تقدر تلفّه وتنزّله.</p>
+  <p class="sub">ارفع صورة كاركتر، وهيطلع لك موديل تنزّله وتفتحه في Blender.</p>
 
   <div class="card">
-    <label class="drop" id="drop" for="file">
-      <strong>اختار صورة</strong>
-      <span>صورة واحدة للكاركتر، خلفية بسيطة تطلع أحسن نتيجة</span>
-    </label>
+    <div class="drop" id="drop">
+      <b>اختار صورة</b>
+      <small>صورة واحدة للكاركتر بخلفية بسيطة</small>
+    </div>
     <input type="file" id="file" accept="image/*">
-
     <div class="preview" id="preview"><img id="thumb" alt=""></div>
-
     <button class="go" id="go" disabled>اعمل الموديل</button>
-    <div class="bar" id="bar"><i></i></div>
     <div class="status" id="status"></div>
+    <div id="tokbox">
+      <p style="margin:0 0 8px;font-size:14px">السيرفر المجاني خلّص حصّته. حط توكن Hugging Face مرة واحدة:</p>
+      <input id="tok" placeholder="hf_...">
+      <button class="go" id="toksave" style="background:#2a2622">احفظ وجرّب تاني</button>
+    </div>
   </div>
 
-  <div class="out" id="out">
-    <model-viewer id="mv" camera-controls auto-rotate touch-action="pan-y" shadow-intensity="1.2" exposure="1.1" environment-image="neutral" style="background:#262422"></model-viewer>
+  <div class="ready" id="ready">
+    <h2>الموديل جاهز</h2>
+    <div class="meta" id="meta"></div>
     <a class="dl" id="dl" download="model.glb">نزّل الملف (GLB)</a>
-  </div>
-
-  <div class="card" id="tokbox" style="display:none;margin-top:16px">
-    <p style="margin:0 0 8px;font-size:14px">السيرفر المجاني خلّص حصّته. حط توكن Hugging Face (مرة واحدة، هيتحفظ على الجهاز):</p>
-    <input id="tok" placeholder="hf_..." style="width:100%;padding:11px;border:1px solid #e3ddd3;border-radius:10px;font:inherit">
-    <button class="go" id="toksave" style="background:#2a2622">احفظ وجرّب تاني</button>
   </div>
 
   <p class="note">الشكل بس دلوقتي، من غير ألوان. الملف ينفع يفتح في Blender أو أي برنامج 3D.</p>
 </div>
 
 <script type="module">
-
-async function prepareModel(url) {
-  const THREE = await import("https://esm.sh/three@0.160.0");
-  const { GLTFLoader } = await import("https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");
-  const { GLTFExporter } = await import("https://esm.sh/three@0.160.0/examples/jsm/exporters/GLTFExporter.js");
-  const buf = await (await fetch(url)).arrayBuffer();
-  const gltf = await new GLTFLoader().parseAsync(buf, "");
-  const mat = new THREE.MeshStandardMaterial({ color: 0xb5805a, roughness: 0.65, metalness: 0.0 });
-  gltf.scene.traverse(o => { if (o.isMesh) { o.geometry.computeVertexNormals(); o.material = mat; } });
-  const out = await new Promise((res, rej) => new GLTFExporter().parse(gltf.scene, res, rej, { binary: true }));
-  return URL.createObjectURL(new Blob([out], { type: "model/gltf-binary" }));
-}
-
 let _mod = null;
 async function getClient() {
   if (!_mod) _mod = await import("https://esm.sh/@gradio/client@2.9.0");
@@ -93,21 +77,16 @@ const preview = document.getElementById('preview');
 const thumb = document.getElementById('thumb');
 const go = document.getElementById('go');
 const statusEl = document.getElementById('status');
-const bar = document.getElementById('bar');
-const out = document.getElementById('out');
-const mv = document.getElementById('mv');
+const ready = document.getElementById('ready');
+const metaEl = document.getElementById('meta');
 const dl = document.getElementById('dl');
+const tokBox = document.getElementById('tokbox');
+const tokInput = document.getElementById('tok');
 
 let picked = null;
 let appPromise = null;
-const tokBox = document.getElementById('tokbox');
-const tokInput = document.getElementById('tok');
 let hfToken = localStorage.getItem('hf_token') || '';
 if (hfToken) tokInput.value = hfToken;
-document.getElementById('toksave').addEventListener('click', () => {
-  hfToken = tokInput.value.trim();
-  if (hfToken) { localStorage.setItem('hf_token', hfToken); appPromise = null; tokBox.style.display = 'none'; go.click(); }
-});
 
 function setStatus(t, isErr) {
   statusEl.textContent = t || '';
@@ -116,7 +95,7 @@ function setStatus(t, isErr) {
 
 function pick(f) {
   if (!f) return;
-  if (!f.type.startsWith('image/')) { setStatus('الملف لازم يكون صورة.', true); return; }
+  if (!f.type || f.type.indexOf('image/') !== 0) { setStatus('الملف لازم يكون صورة.', true); return; }
   picked = f;
   thumb.src = URL.createObjectURL(f);
   preview.style.display = 'block';
@@ -124,6 +103,7 @@ function pick(f) {
   setStatus('');
 }
 
+drop.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', e => pick(e.target.files[0]));
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -132,57 +112,74 @@ drop.addEventListener('drop', e => {
   pick(e.dataTransfer.files[0]);
 });
 
-go.addEventListener('click', async () => {
+document.getElementById('toksave').addEventListener('click', () => {
+  hfToken = tokInput.value.trim();
+  if (!hfToken) return;
+  localStorage.setItem('hf_token', hfToken);
+  appPromise = null;
+  tokBox.style.display = 'none';
+  run();
+});
+
+async function run() {
   if (!picked) return;
   go.disabled = true;
-  bar.style.display = 'block';
-  out.style.display = 'none';
+  ready.style.display = 'none';
   setStatus('بجهّز الموديل… أول مرة بتاخد وقت أطول.');
 
   try {
     if (!appPromise) {
       const Client = await getClient();
-      appPromise = hfToken ? Client.connect('tencent/Hunyuan3D-2', { hf_token: hfToken }) : Client.connect('tencent/Hunyuan3D-2');
+      appPromise = hfToken ? Client.connect('tencent/Hunyuan3D-2', { hf_token: hfToken })
+                           : Client.connect('tencent/Hunyuan3D-2');
     }
     const app = await appPromise;
-
     const result = await app.predict('/shape_generation', [
       'a cute cartoon character toy, single object, clean background',
       picked,
       null, null, null, null,
-      30,      // steps
-      5.5,     // guidance scale
-      0,       // seed
-      256,     // octree resolution
-      true,    // remove background
-      8000,    // num chunks
-      true     // randomize seed
+      30, 5.5, 0, 256, true, 8000, true
     ]);
 
     const file = result && result.data ? result.data[0] : null;
     const url = file && (file.url || (file.value && file.value.url));
     if (!url) throw new Error('مفيش ملف رجع من السيرفر');
 
-    let preview = url;
-    try { preview = await prepareModel(url); } catch (e) { console.error("preview prep failed", e); }
-    mv.src = preview;
+    const stats = result.data[2] || {};
+    const faces = stats.number_of_faces;
+    let sizeTxt = '';
+    try {
+      const r = await fetch(url, { method: 'HEAD' });
+      const len = r.headers.get('content-length');
+      if (len) sizeTxt = (Number(len) / 1048576).toFixed(1) + ' ميجا';
+    } catch (e) { /* size is optional */ }
+
+    const bits = [];
+    if (sizeTxt) bits.push(sizeTxt);
+    if (faces) bits.push(Number(faces).toLocaleString('en-US') + ' مثلث');
+    metaEl.textContent = bits.join(' · ');
     dl.href = url;
-    out.style.display = 'block';
-    setStatus('خلص. الموديل تحت، تقدر تلفّه بالماوس.');
+    ready.style.display = 'block';
+    ready.scrollIntoView({ block: 'center' });
+    setStatus('خلص.');
   } catch (err) {
     console.error(err);
     const msg = String(err && err.message ? err.message : err);
-    if (msg.includes('quota') || msg.includes('ZeroGPU') || msg.includes('GPU')) {
+    if (msg.indexOf('quota') >= 0 || msg.indexOf('ZeroGPU') >= 0 || msg.indexOf('GPU') >= 0) {
       setStatus('السيرفر المجاني خلّص حصّته دلوقتي.', true);
       tokBox.style.display = 'block';
+    } else if (msg.indexOf('fetch') >= 0 || msg.indexOf('import') >= 0) {
+      setStatus('الصفحة محتاجة تحديث. اضغط الزرار تاني.', true);
+      appPromise = null;
     } else {
-      setStatus('حصلت مشكلة: ' + msg.slice(0, 140), true);
+      setStatus('حصلت مشكلة: ' + msg.slice(0, 120), true);
     }
   } finally {
-    bar.style.display = 'none';
     go.disabled = false;
   }
-});
+}
+
+go.addEventListener('click', run);
 </script>
 </body>
 </html>
