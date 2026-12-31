@@ -54,7 +54,7 @@
   </div>
 
   <div class="out" id="out">
-    <model-viewer id="mv" camera-controls auto-rotate touch-action="pan-y" shadow-intensity="1" exposure="1"></model-viewer>
+    <model-viewer id="mv" camera-controls auto-rotate touch-action="pan-y" shadow-intensity="1.2" exposure="1.1" environment-image="neutral" style="background:#262422"></model-viewer>
     <a class="dl" id="dl" download="model.glb">نزّل الملف (GLB)</a>
   </div>
 
@@ -68,7 +68,11 @@
 </div>
 
 <script type="module">
-import { Client } from "https://esm.sh/@gradio/client@2.9.0";
+let _mod = null;
+async function getClient() {
+  if (!_mod) _mod = await import("https://esm.sh/@gradio/client@2.9.0");
+  return _mod.Client;
+}
 
 const fileInput = document.getElementById('file');
 const drop = document.getElementById('drop');
@@ -123,7 +127,10 @@ go.addEventListener('click', async () => {
   setStatus('بجهّز الموديل… أول مرة بتاخد وقت أطول.');
 
   try {
-    if (!appPromise) appPromise = hfToken ? Client.connect('tencent/Hunyuan3D-2', { hf_token: hfToken }) : Client.connect('tencent/Hunyuan3D-2');
+    if (!appPromise) {
+      const Client = await getClient();
+      appPromise = hfToken ? Client.connect('tencent/Hunyuan3D-2', { hf_token: hfToken }) : Client.connect('tencent/Hunyuan3D-2');
+    }
     const app = await appPromise;
 
     const result = await app.predict('/shape_generation', [
